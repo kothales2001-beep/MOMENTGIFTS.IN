@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Custom Photo Gifts, Polaroids & Magazines</title>
+  <title>MOMENTGIFTS.IN — Personalized Photo Gifts, Polaroids & Magazines</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -22,12 +22,13 @@
   <!-- Sticky Header -->
   <header class="sticky top-0 z-40 bg-[#FFFDF9]/95 backdrop-blur border-b border-amber-100">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <a href="#" onclick="showView('home')" class="flex items-center gap-2">
-        <span id="brandLogoText" class="text-xl sm:text-2xl font-extrabold tracking-tight text-[#1E1E1E]">BRANDNAME</span>
+      <a href="#" onclick="showView('home'); return false;" class="flex items-center gap-2">
+        <span id="brandLogoText" class="text-xl sm:text-2xl font-extrabold tracking-tight text-[#1E1E1E]">MOMENTGIFTS.IN</span>
       </a>
 
       <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-stone-700">
         <button onclick="filterCategory('ALL')" class="hover:text-amber-600">All Gifts</button>
+        <button onclick="filterCategory('BESTSELLERS')" class="hover:text-amber-600">Bestsellers</button>
         <button onclick="filterCategory('Polaroids')" class="hover:text-amber-600">Polaroids</button>
         <button onclick="filterCategory('Magazines')" class="hover:text-amber-600">Magazines</button>
         <button onclick="filterCategory('Magnets')" class="hover:text-amber-600">Magnets</button>
@@ -62,7 +63,7 @@
             Glossy laminated Polaroids, 8-page personalized couple magazines, acrylic fridge magnets & hampers. Order in 60 seconds, send photos on WhatsApp.
           </p>
           <div class="flex flex-wrap gap-3 pt-2">
-            <a href="#catalog" class="bg-[#1E1E1E] text-white font-bold px-6 py-3.5 rounded-full text-sm hover:bg-stone-800 transition">
+            <a href="#catalog" onclick="filterCategory('BESTSELLERS')" class="bg-[#1E1E1E] text-white font-bold px-6 py-3.5 rounded-full text-sm hover:bg-stone-800 transition">
               Shop Bestsellers
             </a>
             <button onclick="showView('track')" class="bg-white/80 text-[#1E1E1E] font-bold px-6 py-3.5 rounded-full text-sm border border-stone-300 hover:bg-white">
@@ -71,15 +72,15 @@
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3 w-full md:w-96">
-          <div class="bg-white p-3 rounded-2xl shadow-md rotate-[-2deg]">
+          <div onclick="filterCategory('Polaroids')" class="bg-white p-3 rounded-2xl shadow-md rotate-[-2deg] cursor-pointer hover:scale-105 transition">
             <div class="aspect-square rounded-xl bg-amber-100 flex items-center justify-center text-4xl">📸</div>
             <p class="font-bold text-xs mt-2">Glossy Polaroids</p>
             <p class="text-[11px] text-emerald-700 font-semibold">Buy 12 Get 4 Free</p>
           </div>
-          <div class="bg-white p-3 rounded-2xl shadow-md rotate-[2deg] mt-4">
+          <div onclick="filterCategory('Magazines')" class="bg-white p-3 rounded-2xl shadow-md rotate-[2deg] mt-4 cursor-pointer hover:scale-105 transition">
             <div class="aspect-square rounded-xl bg-rose-100 flex items-center justify-center text-4xl">📖</div>
             <p class="font-bold text-xs mt-2">8-Page Magazine</p>
-            <p class="text-[11px] text-rose-600 font-semibold">Bestseller • ₹599</p>
+            <p class="text-[11px] text-rose-600 font-semibold">Bestseller • ₹598</p>
           </div>
         </div>
       </div>
@@ -117,10 +118,11 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
           <h2 class="text-2xl font-extrabold">Shop Personalized Gifts</h2>
-          <p class="text-xs text-stone-500">Tap any item to customize pack size, finish & gift box options</p>
+          <p class="text-xs text-stone-500">Tap any item to view details, add custom text & gift box options</p>
         </div>
         <div id="categoryTabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
           <button onclick="filterCategory('ALL')" class="cat-btn active bg-[#1E1E1E] text-white text-xs font-bold px-4 py-2 rounded-full">All</button>
+          <button onclick="filterCategory('BESTSELLERS')" class="cat-btn bg-white border border-stone-200 text-xs font-bold px-4 py-2 rounded-full">★ Bestsellers</button>
           <button onclick="filterCategory('Polaroids')" class="cat-btn bg-white border border-stone-200 text-xs font-bold px-4 py-2 rounded-full">Polaroids</button>
           <button onclick="filterCategory('Magazines')" class="cat-btn bg-white border border-stone-200 text-xs font-bold px-4 py-2 rounded-full">Magazines</button>
           <button onclick="filterCategory('Magnets')" class="cat-btn bg-white border border-stone-200 text-xs font-bold px-4 py-2 rounded-full">Magnets</button>
@@ -147,6 +149,15 @@
         </button>
       </div>
       <div id="trackResult" class="mt-6"></div>
+    </div>
+  </section>
+
+  <!-- POLICY & INFO PAGES VIEW -->
+  <section id="policyView" class="hidden max-w-3xl mx-auto px-4 py-12">
+    <div class="bg-white p-6 sm:p-10 rounded-3xl border border-stone-200 shadow-sm space-y-5">
+      <button onclick="showView('home')" class="text-xs font-bold text-stone-500 hover:text-black">← Back to Store</button>
+      <h1 id="policyTitle" class="text-2xl sm:text-3xl font-extrabold text-[#1E1E1E]"></h1>
+      <div id="policyBody" class="text-xs sm:text-sm text-stone-700 leading-relaxed space-y-4"></div>
     </div>
   </section>
 
@@ -215,7 +226,7 @@
 
           <label class="flex items-start gap-2 text-[11px] text-stone-600 pt-1">
             <input id="policyCheck" type="checkbox" checked class="mt-0.5">
-            <span>I understand customized photo items cannot be returned or modified after printing begins (only print-error claims within 7 days apply).</span>
+            <span>I understand customized photo items cannot be returned or modified after printing begins (only print-error claims within 48 hours apply).</span>
           </label>
         </div>
       </div>
@@ -232,39 +243,162 @@
     </div>
   </div>
 
-  <footer class="bg-[#1E1E1E] text-stone-400 text-xs py-10 px-4 mt-12">
-    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between gap-4">
+  <!-- FOOTER WITH CLICKABLE POLICY PAGES -->
+  <footer class="bg-[#1E1E1E] text-stone-400 text-xs py-12 px-4 mt-12">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-8">
       <div>
-        <p id="footerBrand" class="text-white font-extrabold text-base">BRANDNAME</p>
-        <p class="mt-1">Custom photo keepsakes printed & shipped pan-India.</p>
+        <p id="footerBrand" class="text-white font-extrabold text-base">MOMENTGIFTS.IN</p>
+        <p class="mt-2 leading-relaxed">Personalized photo gifts, Polaroids, magazines & custom keepsakes printed and shipped pan-India.</p>
       </div>
-      <div class="space-y-1">
-        <p class="text-white font-bold">Policies</p>
-        <p>No refunds/returns on customized orders • Address locked post-booking</p>
+      <div class="space-y-2">
+        <p class="text-white font-bold uppercase tracking-wider text-[11px]">Policies & Legal</p>
+        <ul class="space-y-1.5">
+          <li><button onclick="openPolicy('shipping')" class="hover:text-[#FFF34D]">Shipping & Delivery Policy</button></li>
+          <li><button onclick="openPolicy('refund')" class="hover:text-[#FFF34D]">Cancellation & Refund Policy</button></li>
+          <li><button onclick="openPolicy('privacy')" class="hover:text-[#FFF34D]">Privacy Policy</button></li>
+          <li><button onclick="openPolicy('terms')" class="hover:text-[#FFF34D]">Terms & Conditions</button></li>
+        </ul>
+      </div>
+      <div class="space-y-2">
+        <p class="text-white font-bold uppercase tracking-wider text-[11px]">Customer Support</p>
+        <ul class="space-y-1.5">
+          <li><button onclick="showView('track')" class="hover:text-[#FFF34D]">Track Your Order</button></li>
+          <li><button onclick="openPolicy('contact')" class="hover:text-[#FFF34D]">Contact Us</button></li>
+          <li>Support Hours: Mon–Sat, 10 AM – 7 PM IST</li>
+        </ul>
       </div>
     </div>
   </footer>
 
   <script>
     // ==========================================
-    // 1. EDIT ONLY THESE 3 SETTINGS BEFORE DEPLOY
+    // 1. STORE SETTINGS
     // ==========================================
     const STORE_CONFIG = {
       brandName: "MOMENTGIFTS.IN",
-      whatsappNumber: "919663273271", // Country code + 10 digits, no '+'
-      appsScriptUrl: "PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE"
+      whatsappNumber: "919663273271",
+      appsScriptUrl: "https://script.google.com/macros/s/AKfycbzlosRvLQNJla_SV8EyH2wwB4susJ2JE2jQ8TpvJG3OT9RBsJdLqqwZBtj5PcJb_3eR6g/exec"
     };
 
     // Fallback catalog (automatically overridden when your Google Sheet 'Products' tab has rows)
     let PRODUCTS = [
-      { id: "p1", title: "Glossy Retro Polaroid Prints (Pack of 12)", category: "Polaroids", mrp: 249, price: 149, badge: "BUY 12 GET 4 FREE", photos_req: 16, finish: "Glossy Laminated 300 GSM", img: "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=600&q=80" },
-      { id: "p2", title: "8-Page Personalized Couple / Birthday Magazine", category: "Magazines", mrp: 999, price: 599, badge: "BESTSELLER", photos_req: 15, finish: "Glossy Editorial Art Paper", img: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=600&q=80" },
-      { id: "p3", title: "Custom Acrylic Fridge Magnets (Set of 3)", category: "Magnets", mrp: 599, price: 349, badge: "GET 2 POLAROIDS FREE", photos_req: 5, finish: "3mm High-Gloss Acrylic", img: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=600&q=80" },
-      { id: "p4", title: "Custom Front-Page Birthday Newspaper", category: "Magazines", mrp: 699, price: 399, badge: "TRENDING", photos_req: 5, finish: "A3 Archival Print", img: "https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=600&q=80" },
-      { id: "p5", title: "Spotify Song Plaque & Wooden Stand", category: "Frames & Hampers", mrp: 599, price: 349, badge: "20% OFF", photos_req: 1, finish: "Clear Cast Acrylic", img: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=600&q=80" },
-      { id: "p6", title: "Vintage Custom Boarding Pass (Set of 2)", category: "Polaroids", mrp: 199, price: 99, badge: "UNDER ₹99", photos_req: 0, finish: "350 GSM Matte Card", img: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=600&q=80" },
-      { id: "p7", title: "Ultimate Memory Gift Hamper Box", category: "Frames & Hampers", mrp: 1299, price: 789, badge: "SAVE ₹510", photos_req: 26, finish: "24 Polaroids + 2 Magnets + Lights", img: "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600&q=80" },
-      { id: "p8", title: "Mini Photo Booth Strips (Set of 4 Strips)", category: "Polaroids", mrp: 299, price: 169, badge: "BUY 3 GET 1 FREE", photos_req: 16, finish: "Glossy Laminated", img: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=600&q=80" }
+      {
+        id: "p1",
+        title: "Memory Calendar 2027 + 2 Boarding Passes Free",
+        category: "Frames & Hampers",
+        mrp: 499,
+        price: 329,
+        badge: "2 BOARDING PASSES FREE",
+        photos_req: 12,
+        finish: "10 x 7.5 cm + Wooden Stand",
+        img: "https://images.unsplash.com/photo-1506784983877-45594efa4cbe?w=600&q=80",
+        bestseller: true,
+        description: "Turn an entire year of favorite moments into a daily desk keepsake. Includes a 12-month custom 2027 calendar (10 x 7.5 cm), sturdy wooden stand, and 2 free custom boarding passes."
+      },
+      {
+        id: "p2",
+        title: "Acrylic Fridge Magnet (Buy 3 Get 2 Memoroids Free)",
+        category: "Magnets",
+        mrp: 550,
+        price: 389,
+        badge: "BUY 3 GET 2 FREE",
+        photos_req: 5,
+        finish: "Crystal Clear Acrylic + Magnet",
+        img: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=600&q=80",
+        bestseller: true,
+        description: "Brighten up your fridge, locker, or any magnetic surface with HD custom acrylic fridge magnets. Every set of 3 magnets includes 2 free glossy Memoroid photo prints."
+      },
+      {
+        id: "p3",
+        title: "POP UP FRAME",
+        category: "Frames & Hampers",
+        mrp: 560,
+        price: 389,
+        badge: "31% OFF",
+        photos_req: 4,
+        finish: "Layered Keepsake Frame",
+        img: "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600&q=80",
+        bestseller: true,
+        description: "Designed to make key photos stand out on shelves, desks, and bedside tables. Turns couple, family, or friend pictures into an eye-catching freestanding keepsake."
+      },
+      {
+        id: "p4",
+        title: "Big Memoroids (7 cm x 9.5 cm)",
+        category: "Polaroids",
+        mrp: 199,
+        price: 129,
+        badge: "WITH / WITHOUT TEXT",
+        photos_req: 10,
+        finish: "7 x 9.5 cm Gloss Blend Cardstock",
+        img: "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=600&q=80",
+        bestseller: true,
+        description: "Sized at 7 cm x 9.5 cm, Big Memoroids are made for wall displays, fairy-light string setups, gifting notes, and vision boards with optional custom captions."
+      },
+      {
+        id: "p5",
+        title: "Mini Memoroids (5 cm x 7.5 cm)",
+        category: "Polaroids",
+        mrp: 149,
+        price: 99,
+        badge: "PHONE CASE SIZE",
+        photos_req: 8,
+        finish: "5 x 7.5 cm Gloss Blend Cardstock",
+        img: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=600&q=80",
+        bestseller: true,
+        description: "Compact 5 cm x 7.5 cm prints crafted to fit cleanly behind a clear phone case or tuck into wallets, diaries, and gift hampers."
+      },
+      {
+        id: "p6",
+        title: "Buy 10 Insta-Memoroids & Get 5 Free",
+        category: "Polaroids",
+        mrp: 350,
+        price: 259,
+        badge: "BUY 10 GET 5 FREE",
+        photos_req: 15,
+        finish: "Glossy Prints for Walls & Journals",
+        img: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=600&q=80",
+        bestseller: true,
+        description: "Get 15 glossy Insta-Memoroids for the price of 10—ideal for decorating bedroom walls, scrapbooks, journals, and fridge doors."
+      },
+      {
+        id: "p7",
+        title: "Cute Wooden Stand (6 Inches)",
+        category: "Frames & Hampers",
+        mrp: 149,
+        price: 99,
+        badge: "TABLETOP EASEL",
+        photos_req: 0,
+        finish: "6-Inch Natural Wooden Stand",
+        img: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=600&q=80",
+        bestseller: false,
+        description: "A compact 6-inch wooden easel stand for displaying mini frames, cards, or desk keepsakes on study tables and shelves."
+      },
+      {
+        id: "p8",
+        title: "Photo Booth Strips (Reels)",
+        category: "Polaroids",
+        mrp: 249,
+        price: 169,
+        badge: "TRENDING",
+        photos_req: 12,
+        finish: "Glossy Photo Strip Prints",
+        img: "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=600&q=80",
+        bestseller: false,
+        description: "Photo Booth Strips give a classic film-strip look for fun memories and gifting."
+      },
+      {
+        id: "p9",
+        title: "Personalized Magazine - 8 Page Edition",
+        category: "Magazines",
+        mrp: 750,
+        price: 598,
+        badge: "BESTSELLER",
+        photos_req: 15,
+        finish: "8-Page Custom Editorial Print",
+        img: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=600&q=80",
+        bestseller: true,
+        description: "Turn 15+ photos and personal stories into an editorial-style 8-page keepsake magazine for birthdays, anniversaries, and milestones."
+      }
     ];
 
     let cart = [];
@@ -276,7 +410,6 @@
       document.getElementById("footerBrand").innerText = STORE_CONFIG.brandName;
       renderProducts();
 
-      // Load live catalog from Google Sheets if URL is configured
       if (STORE_CONFIG.appsScriptUrl.startsWith("http")) {
         try {
           const res = await fetch(`${STORE_CONFIG.appsScriptUrl}?action=getProducts`);
@@ -289,17 +422,32 @@
       }
     });
 
+    function getProductImages(imgValue) {
+      return String(imgValue || "")
+        .split(",")
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
     function renderProducts() {
       const grid = document.getElementById("productGrid");
-      const list = currentCategory === "ALL" ? PRODUCTS : PRODUCTS.filter(p => p.category === currentCategory);
+      const sorted = [...PRODUCTS].sort((a, b) => (b.bestseller === true) - (a.bestseller === true));
+      const list = currentCategory === "ALL"
+        ? sorted
+        : currentCategory === "BESTSELLERS"
+          ? sorted.filter(p => p.bestseller === true)
+          : sorted.filter(p => p.category === currentCategory);
+
       grid.innerHTML = list.map(p => {
-        const off = Math.round(((p.mrp - p.price) / p.mrp) * 100);
+        const off = p.mrp > 0 ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
+        const imgs = getProductImages(p.img);
+        const mainImg = imgs[0] || "";
         return `
           <div class="bg-white rounded-2xl border border-stone-200/80 overflow-hidden flex flex-col justify-between hover:shadow-md transition">
             <div class="relative cursor-pointer" onclick="openProduct('${p.id}')">
-              <img src="${p.img}" alt="${p.title}" class="w-full aspect-square object-cover bg-stone-100" />
+              <img src="${mainImg}" alt="${p.title}" class="w-full aspect-square object-cover bg-stone-100" />
               ${p.badge ? `<span class="absolute top-2.5 left-2.5 bg-[#FFF34D] text-[#1E1E1E] text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow-xs">${p.badge}</span>` : ""}
-              <span class="absolute bottom-2 right-2 bg-[#1E1E1E]/85 text-white text-[10px] font-bold px-2 py-0.5 rounded">${off}% OFF</span>
+              ${off > 0 ? `<span class="absolute bottom-2 right-2 bg-[#1E1E1E]/85 text-white text-[10px] font-bold px-2 py-0.5 rounded">${off}% OFF</span>` : ""}
             </div>
             <div class="p-3.5 flex-1 flex flex-col justify-between">
               <div>
@@ -329,9 +477,21 @@
     function openProduct(id) {
       const p = PRODUCTS.find(x => String(x.id) === String(id));
       if (!p) return;
+      const imgs = getProductImages(p.img);
+      const thumbsHtml = imgs.length > 1
+        ? `<div class="flex gap-2 mt-2.5 overflow-x-auto pb-1">
+            ${imgs.map((url, idx) => `
+              <img src="${url}" onclick="switchModalImg('${url}', this)" class="thumb-img w-14 h-14 object-cover rounded-xl cursor-pointer border-2 ${idx === 0 ? 'border-[#1E1E1E]' : 'border-transparent opacity-70 hover:opacity-100'}" />
+            `).join("")}
+           </div>`
+        : "";
+
       document.getElementById("modalContent").innerHTML = `
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          <img src="${p.img}" class="w-full aspect-square object-cover rounded-2xl bg-stone-100" />
+          <div>
+            <img id="modalMainImg" src="${imgs[0] || ''}" alt="${p.title}" class="w-full aspect-square object-cover rounded-2xl bg-stone-100" />
+            ${thumbsHtml}
+          </div>
           <div class="space-y-4">
             <span class="inline-block bg-amber-100 text-amber-900 text-[11px] font-bold px-2.5 py-1 rounded-full">${p.badge || p.category}</span>
             <h2 class="text-xl font-extrabold">${p.title}</h2>
@@ -341,6 +501,7 @@
               <span class="text-xs text-emerald-700 font-bold">Incl. of all taxes</span>
             </div>
             <p class="text-xs text-stone-600"><b>Finish:</b> ${p.finish || "Premium Glossy"} • <b>Photos Needed:</b> ${p.photos_req || 0} photos (sent on WhatsApp after checkout)</p>
+            <p class="text-xs text-stone-600 leading-relaxed">${p.description || ""}</p>
             <div>
               <label class="text-xs font-bold block mb-1">Optional Note / Names / Song Title</label>
               <input id="customNoteInput" type="text" placeholder="e.g. Rahul & Priya • 14 Feb" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs" />
@@ -355,6 +516,19 @@
           </div>
         </div>`;
       document.getElementById("productModal").classList.remove("hidden");
+    }
+
+    function switchModalImg(url, el) {
+      const mainImg = document.getElementById("modalMainImg");
+      if (mainImg) mainImg.src = url;
+      document.querySelectorAll(".thumb-img").forEach(img => {
+        img.classList.remove("border-[#1E1E1E]");
+        img.classList.add("border-transparent", "opacity-70");
+      });
+      if (el) {
+        el.classList.remove("border-transparent", "opacity-70");
+        el.classList.add("border-[#1E1E1E]");
+      }
     }
 
     function closeProductModal() {
@@ -462,7 +636,7 @@
           })
         });
         const initData = await initRes.json();
-        if (!initData.ok) throw new Error("Failed to initialize order");
+        if (!initData.ok) throw new Error(initData.error || "Failed to initialize order");
 
         const rzp = new Razorpay({
           key: initData.key_id,
@@ -534,10 +708,70 @@
         </div>`;
     }
 
+    // ==========================================
+    // POLICY PAGES CONTENT & NAVIGATION
+    // ==========================================
+    const POLICIES = {
+      shipping: {
+        title: "Shipping & Delivery Policy",
+        body: `
+          <p><b>Order Processing Time:</b> Every gift is custom-printed to order. Once you share your photos on WhatsApp, production takes <b>2–3 working days</b>.</p>
+          <p><b>Delivery Timeline:</b> Standard delivery across India takes <b>5–7 working days</b> after dispatch via trusted courier partners (Blue Dart, Delhivery, DTDC, India Post).</p>
+          <p><b>Shipping Charges:</b> Standard shipping is <b>₹59</b>. Orders above <b>₹499</b> qualify for <b>FREE Prepaid Shipping</b>.</p>
+          <p><b>Order Tracking:</b> Once shipped, your tracking AWB number is updated in the <b>Track Order</b> section on our website.</p>
+        `
+      },
+      refund: {
+        title: "Cancellation & Refund Policy",
+        body: `
+          <p><b>No Returns on Customized Products:</b> Because every Polaroid, magazine, magnet, and frame is personalized using your private photos and text, <b>we do not accept returns, exchanges, or cancellations once printing has started</b>.</p>
+          <p><b>Cancellation Window:</b> Orders can only be cancelled within <b>2 hours</b> of placing the order (before photo layout/printing begins) by messaging us on WhatsApp with your Order ID.</p>
+          <p><b>Damaged or Incorrect Print Claims:</b> If your order arrives damaged in transit or has a printing defect from our end, message us on WhatsApp within <b>48 hours of delivery</b> with an unboxing video and clear photos. Approved claims receive a free replacement dispatch within 3–4 working days.</p>
+          <p><b>Partial COD Token:</b> The ₹99 Partial COD advance is non-refundable if a customer refuses delivery at the doorstep.</p>
+        `
+      },
+      privacy: {
+        title: "Privacy Policy",
+        body: `
+          <p><b>Information We Collect:</b> We collect your name, phone number, shipping address, and order details solely to process, print, and deliver your custom gift order.</p>
+          <p><b>Your Photos Are Safe:</b> Customer photos shared over WhatsApp are used strictly for printing your order and are <b>never posted publicly or shared with third parties</b> without explicit consent.</p>
+          <p><b>Payments:</b> All online payments are encrypted and processed securely through <b>Razorpay</b>. We never store your card, UPI, or bank credentials.</p>
+        `
+      },
+      terms: {
+        title: "Terms & Conditions",
+        body: `
+          <p><b>Photo Quality:</b> Print clarity depends on the resolution of the images you send on WhatsApp. Please share original, uncropped photos (avoid heavy screenshots where possible).</p>
+          <p><b>Address Accuracy:</b> Please verify your shipping address and 6-digit pincode at checkout. Re-shipping charges apply if a parcel returns due to an incorrect address or unreachable phone number.</p>
+          <p><b>Content Guidelines:</b> We reserve the right to decline printing copyrighted, illegal, or offensive material.</p>
+        `
+      },
+      contact: {
+        title: "Contact Us",
+        body: `
+          <p>Need help with photo selection, bulk corporate/wedding hampers, or an existing order?</p>
+          <p><b>WhatsApp Support:</b> Message us directly using your Order ID (<span id="contactWaDisplay"></span>)</p>
+          <p><b>Working Hours:</b> Monday – Saturday, 10:00 AM – 7:00 PM IST</p>
+          <p><b>Dispatch Hub:</b> Bidar, Karnataka, India</p>
+        `
+      }
+    };
+
+    function openPolicy(key) {
+      const p = POLICIES[key];
+      if (!p) return;
+      document.getElementById("policyTitle").innerText = p.title;
+      document.getElementById("policyBody").innerHTML = p.body;
+      const waSpan = document.getElementById("contactWaDisplay");
+      if (waSpan) waSpan.innerText = "+" + STORE_CONFIG.whatsappNumber;
+      showView("policy");
+    }
+
     function showView(view) {
       document.getElementById("homeView").classList.toggle("hidden", view !== "home");
       document.getElementById("trackView").classList.toggle("hidden", view !== "track");
       document.getElementById("confirmedView").classList.toggle("hidden", view !== "confirmed");
+      document.getElementById("policyView").classList.toggle("hidden", view !== "policy");
       window.scrollTo(0, 0);
     }
   </script>

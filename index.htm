@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Custom Photo Gifts, Polaroids & Magazines</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #FFFDF9; color: #1E1E1E; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- Announcement Bar -->
+  <div class="bg-[#1E1E1E] text-[#FFF34D] text-xs sm:text-sm font-semibold text-center py-2 px-4">
+    FREE SHIPPING ON PREPAID ORDERS ABOVE ₹499 • EXTRA 10% OFF CODE: <span class="underline">GIFT10</span>
+  </div>
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-40 bg-[#FFFDF9]/95 backdrop-blur border-b border-amber-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="#" onclick="showView('home')" class="flex items-center gap-2">
+        <span id="brandLogoText" class="text-xl sm:text-2xl font-extrabold tracking-tight text-[#1E1E1E]">BRANDNAME</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-stone-700">
+        <button onclick="filterCategory('ALL')" class="hover:text-amber-600">All Gifts</button>
+        <button onclick="filterCategory('Polaroids')" class="hover:text-amber-600">Polaroids</button>
+        <button onclick="filterCategory('Magazines')" class="hover:text-amber-600">Magazines</button>
+        <button onclick="filterCategory('Magnets')" class="hover:text-amber-600">Magnets</button>
+        <button onclick="filterCategory('Frames & Hampers')" class="hover:text-amber-600">Frames & Hampers</button>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <button onclick="showView('track')" class="text-xs sm:text-sm font-bold px-3 py-2 rounded-full border border-stone-300 hover:bg-stone-100">
+          Track Order
+        </button>
+        <button onclick="toggleCart(true)" class="relative bg-[#FFF34D] hover:bg-amber-300 text-[#1E1E1E] font-bold text-xs sm:text-sm px-4 py-2 rounded-full shadow-sm flex items-center gap-2">
+          <span>Cart</span>
+          <span id="cartCount" class="bg-[#1E1E1E] text-white text-xs px-2 py-0.5 rounded-full">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HOME VIEW -->
+  <main id="homeView">
+    <!-- Hero Banner -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-10">
+      <div class="rounded-3xl bg-gradient-to-r from-[#FFF34D] via-amber-200 to-orange-100 p-6 sm:p-12 flex flex-col md:flex-row items-center justify-between gap-8 border border-amber-300/60">
+        <div class="max-w-xl space-y-4">
+          <span class="inline-block bg-[#1E1E1E] text-[#FFF34D] text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full">
+            4.8★ Rated • 50,000+ Memories Delivered
+          </span>
+          <h1 class="text-3xl sm:text-5xl font-extrabold leading-tight text-[#1E1E1E]">
+            Turn Your Camera Roll Into Keepsakes They'll Actually Keep.
+          </h1>
+          <p class="text-stone-700 text-sm sm:text-base">
+            Glossy laminated Polaroids, 8-page personalized couple magazines, acrylic fridge magnets & hampers. Order in 60 seconds, send photos on WhatsApp.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <a href="#catalog" class="bg-[#1E1E1E] text-white font-bold px-6 py-3.5 rounded-full text-sm hover:bg-stone-800 transition">
+              Shop Bestsellers
+            </a>
+            <button onclick="showView('track')" class="bg-white/80 text-[#1E1E1E] font-bold px-6 py-3.5 rounded-full text-sm border border-stone-300 hover:bg-white">
+              Track Existing Order
+            </button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3 w-full md:w-96">
+          <div class="bg-white p-3 rounded-2xl shadow-md rotate-[-2deg]">
+            <div class="aspect-square rounded-xl bg-amber-100 flex items-center justify-center text-4xl">📸</div>
+            <p class="font-bold text-xs mt-2">Glossy Polaroids</p>
+            <p class="text-[11px] text-emerald-700 font-semibold">Buy 12 Get 4 Free</p>
+          </div>
+          <div class="bg-white p-3 rounded-2xl shadow-md rotate-[2deg] mt-4">
+            <div class="aspect-square rounded-xl bg-rose-100 flex items-center justify-center text-4xl">📖</div>
+            <p class="font-bold text-xs mt-2">8-Page Magazine</p>
+            <p class="text-[11px] text-rose-600 font-semibold">Bestseller • ₹599</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-Step How It Works -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 pb-10">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-stone-200/80 flex items-start gap-4">
+          <span class="w-9 h-9 rounded-full bg-[#FFF34D] font-extrabold flex items-center justify-center shrink-0">1</span>
+          <div>
+            <h3 class="font-bold text-sm">Pick Gift & Place Order</h3>
+            <p class="text-xs text-stone-600 mt-1">Select pack size or pages & complete secure Prepaid or Partial COD checkout.</p>
+          </div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-stone-200/80 flex items-start gap-4">
+          <span class="w-9 h-9 rounded-full bg-[#FFF34D] font-extrabold flex items-center justify-center shrink-0">2</span>
+          <div>
+            <h3 class="font-bold text-sm">Share Photos on WhatsApp</h3>
+            <p class="text-xs text-stone-600 mt-1">Tap the instant WhatsApp button on your confirmation screen with your Order ID.</p>
+          </div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-stone-200/80 flex items-start gap-4">
+          <span class="w-9 h-9 rounded-full bg-[#FFF34D] font-extrabold flex items-center justify-center shrink-0">3</span>
+          <div>
+            <h3 class="font-bold text-sm">Printed & Delivered Pan-India</h3>
+            <p class="text-xs text-stone-600 mt-1">Dispatched within 48–72 hours with live courier AWB tracking.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Category Pills + Product Grid -->
+    <section id="catalog" class="max-w-7xl mx-auto px-4 sm:px-6 pb-16">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-2xl font-extrabold">Shop Personalized Gifts</h2>
+          <p class="text-xs text-stone-500">Tap any item to customize pack size, finish & gift box options</p>
+        </div>
+        <div id="categoryTabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button onclick="filterCategory('ALL')" class="cat-btn active bg-[#1E1E1E] text-white text-xs font-bold px-4 py-2 rounded-full">All</button>
+          <button onclick="filterCategory('Polaroids')" class="cat-btn bg-white border border-stone-200 text-xs font-bold px-4 py-2 rounded-full">Polaroids</button>
+          <button onclick="filterCategory('Magazines')" class="cat-btn bg-white border border-stone-200 text-xs font-bold px-4 py-2 rounded-full">Magazines</button>
+          <button onclick="filterCategory('Magnets')" class="cat-btn bg-white border border-stone-200 text-xs font-bold px-4 py-2 rounded-full">Magnets</button>
+          <button onclick="filterCategory('Frames & Hampers')" class="cat-btn bg-white border border-stone-200 text-xs font-bold px-4 py-2 rounded-full">Frames & Hampers</button>
+        </div>
+      </div>
+
+      <div id="productGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6"></div>
+    </section>
+  </main>
+
+  <!-- ORDER TRACKING VIEW -->
+  <section id="trackView" class="hidden max-w-xl mx-auto px-4 py-14">
+    <div class="bg-white p-6 sm:p-8 rounded-3xl border border-stone-200 shadow-sm">
+      <button onclick="showView('home')" class="text-xs font-bold text-stone-500 hover:text-black mb-4">← Back to Store</button>
+      <h2 class="text-2xl font-extrabold">Track Your Order</h2>
+      <p class="text-xs text-stone-500 mt-1">Enter your Order ID (e.g., 1001) and the 10-digit phone number used at checkout.</p>
+
+      <div class="space-y-3 mt-5">
+        <input id="trackOrderId" type="text" placeholder="Order ID (e.g. 1001)" class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm" />
+        <input id="trackPhone" type="tel" placeholder="10-digit Phone Number" class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm" />
+        <button onclick="lookupOrder()" class="w-full bg-[#1E1E1E] text-white font-bold py-3.5 rounded-xl text-sm hover:bg-stone-800">
+          Check Live Status
+        </button>
+      </div>
+      <div id="trackResult" class="mt-6"></div>
+    </div>
+  </section>
+
+  <!-- ORDER CONFIRMED VIEW -->
+  <section id="confirmedView" class="hidden max-w-xl mx-auto px-4 py-12">
+    <div class="bg-white p-6 sm:p-8 rounded-3xl border-2 border-emerald-500 shadow-lg text-center space-y-4">
+      <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl mx-auto font-bold">✓</div>
+      <h2 class="text-2xl font-extrabold">Order Confirmed!</h2>
+      <p class="text-sm text-stone-600">Your Order ID is <span id="confOrderId" class="font-extrabold text-black bg-amber-200 px-2 py-0.5 rounded">#1001</span></p>
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-left text-xs space-y-1">
+        <p class="font-bold text-stone-800">Next Step — Send Your Photos to Start Printing:</p>
+        <p id="confSummary" class="text-stone-600"></p>
+      </div>
+      <a id="whatsappHandoffBtn" href="#" target="_blank" class="block w-full bg-[#25D366] hover:bg-emerald-600 text-white font-extrabold py-4 rounded-2xl text-sm shadow">
+        Send Photos on WhatsApp Now →
+      </a>
+      <button onclick="showView('home')" class="text-xs font-bold text-stone-500 underline pt-2">Continue Shopping</button>
+    </div>
+  </section>
+
+  <!-- PRODUCT MODAL -->
+  <div id="productModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 relative">
+      <button onclick="closeProductModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-stone-100 font-bold">✕</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <!-- SLIDE-OUT CART & CHECKOUT DRAWER -->
+  <div id="cartDrawer" class="hidden fixed inset-0 z-50 bg-black/50 flex justify-end">
+    <div class="bg-white w-full max-w-md h-full flex flex-col justify-between p-5 overflow-y-auto">
+      <div>
+        <div class="flex items-center justify-between border-b pb-3">
+          <h3 class="font-extrabold text-lg">Your Gift Cart</h3>
+          <button onclick="toggleCart(false)" class="w-8 h-8 rounded-full bg-stone-100 font-bold">✕</button>
+        </div>
+
+        <!-- Free Shipping Progress -->
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 my-3">
+          <p id="shippingMsg" class="text-xs font-bold text-stone-800">Add ₹499 for FREE Prepaid Shipping!</p>
+          <div class="w-full bg-amber-200/60 h-2 rounded-full mt-1.5 overflow-hidden">
+            <div id="shippingBar" class="bg-emerald-600 h-full transition-all" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div id="cartItems" class="space-y-3 my-4"></div>
+
+        <!-- Checkout Form -->
+        <div id="checkoutSection" class="hidden border-t pt-4 space-y-3">
+          <h4 class="font-extrabold text-sm">Delivery Details</h4>
+          <input id="cxName" type="text" placeholder="Full Name *" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs" />
+          <input id="cxPhone" type="tel" placeholder="WhatsApp Phone Number (10 digits) *" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs" />
+          <textarea id="cxAddress" rows="2" placeholder="Complete House/Flat, Street, Landmark, City, State *" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs"></textarea>
+          <input id="cxPincode" type="text" maxlength="6" placeholder="6-Digit Pincode *" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs" />
+
+          <div class="space-y-1.5 pt-1">
+            <label class="text-xs font-bold block">Payment Option</label>
+            <label class="flex items-center justify-between p-3 rounded-xl border border-emerald-500 bg-emerald-50/50 cursor-pointer text-xs">
+              <span><input type="radio" name="payMode" value="PREPAID" checked class="mr-2"><b>Prepaid (UPI / Card)</b> — Priority Dispatch</span>
+              <span class="font-bold text-emerald-700">FREE SHIP</span>
+            </label>
+            <label class="flex items-center justify-between p-3 rounded-xl border border-stone-200 cursor-pointer text-xs">
+              <span><input type="radio" name="payMode" value="PARTIAL_COD" class="mr-2"><b>Partial COD</b> (Pay ₹99 now, rest on delivery)</span>
+            </label>
+          </div>
+
+          <label class="flex items-start gap-2 text-[11px] text-stone-600 pt-1">
+            <input id="policyCheck" type="checkbox" checked class="mt-0.5">
+            <span>I understand customized photo items cannot be returned or modified after printing begins (only print-error claims within 7 days apply).</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="border-t pt-4 space-y-3">
+        <div class="flex justify-between font-extrabold text-base">
+          <span>Total</span>
+          <span id="cartTotal">₹0</span>
+        </div>
+        <button id="checkoutBtn" onclick="handleCheckout()" class="w-full bg-[#1E1E1E] hover:bg-stone-800 text-[#FFF34D] font-extrabold py-3.5 rounded-2xl text-sm">
+          Proceed to Pay
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="bg-[#1E1E1E] text-stone-400 text-xs py-10 px-4 mt-12">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between gap-4">
+      <div>
+        <p id="footerBrand" class="text-white font-extrabold text-base">BRANDNAME</p>
+        <p class="mt-1">Custom photo keepsakes printed & shipped pan-India.</p>
+      </div>
+      <div class="space-y-1">
+        <p class="text-white font-bold">Policies</p>
+        <p>No refunds/returns on customized orders • Address locked post-booking</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ==========================================
+    // 1. EDIT ONLY THESE 3 SETTINGS BEFORE DEPLOY
+    // ==========================================
+    const STORE_CONFIG = {
+      brandName: "MOMENTGIFTS.IN",
+      whatsappNumber: "919663273271", // Country code + 10 digits, no '+'
+      appsScriptUrl: "PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE"
+    };
+
+    // Fallback catalog (automatically overridden when your Google Sheet 'Products' tab has rows)
+    let PRODUCTS = [
+      { id: "p1", title: "Glossy Retro Polaroid Prints (Pack of 12)", category: "Polaroids", mrp: 249, price: 149, badge: "BUY 12 GET 4 FREE", photos_req: 16, finish: "Glossy Laminated 300 GSM", img: "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=600&q=80" },
+      { id: "p2", title: "8-Page Personalized Couple / Birthday Magazine", category: "Magazines", mrp: 999, price: 599, badge: "BESTSELLER", photos_req: 15, finish: "Glossy Editorial Art Paper", img: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=600&q=80" },
+      { id: "p3", title: "Custom Acrylic Fridge Magnets (Set of 3)", category: "Magnets", mrp: 599, price: 349, badge: "GET 2 POLAROIDS FREE", photos_req: 5, finish: "3mm High-Gloss Acrylic", img: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=600&q=80" },
+      { id: "p4", title: "Custom Front-Page Birthday Newspaper", category: "Magazines", mrp: 699, price: 399, badge: "TRENDING", photos_req: 5, finish: "A3 Archival Print", img: "https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=600&q=80" },
+      { id: "p5", title: "Spotify Song Plaque & Wooden Stand", category: "Frames & Hampers", mrp: 599, price: 349, badge: "20% OFF", photos_req: 1, finish: "Clear Cast Acrylic", img: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=600&q=80" },
+      { id: "p6", title: "Vintage Custom Boarding Pass (Set of 2)", category: "Polaroids", mrp: 199, price: 99, badge: "UNDER ₹99", photos_req: 0, finish: "350 GSM Matte Card", img: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=600&q=80" },
+      { id: "p7", title: "Ultimate Memory Gift Hamper Box", category: "Frames & Hampers", mrp: 1299, price: 789, badge: "SAVE ₹510", photos_req: 26, finish: "24 Polaroids + 2 Magnets + Lights", img: "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600&q=80" },
+      { id: "p8", title: "Mini Photo Booth Strips (Set of 4 Strips)", category: "Polaroids", mrp: 299, price: 169, badge: "BUY 3 GET 1 FREE", photos_req: 16, finish: "Glossy Laminated", img: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=600&q=80" }
+    ];
+
+    let cart = [];
+    let currentCategory = "ALL";
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      document.title = STORE_CONFIG.brandName + " — Personalized Photo Gifts";
+      document.getElementById("brandLogoText").innerText = STORE_CONFIG.brandName;
+      document.getElementById("footerBrand").innerText = STORE_CONFIG.brandName;
+      renderProducts();
+
+      // Load live catalog from Google Sheets if URL is configured
+      if (STORE_CONFIG.appsScriptUrl.startsWith("http")) {
+        try {
+          const res = await fetch(`${STORE_CONFIG.appsScriptUrl}?action=getProducts`);
+          const data = await res.json();
+          if (data.ok && data.products && data.products.length > 0) {
+            PRODUCTS = data.products;
+            renderProducts();
+          }
+        } catch (err) { console.warn("Using fallback catalog:", err); }
+      }
+    });
+
+    function renderProducts() {
+      const grid = document.getElementById("productGrid");
+      const list = currentCategory === "ALL" ? PRODUCTS : PRODUCTS.filter(p => p.category === currentCategory);
+      grid.innerHTML = list.map(p => {
+        const off = Math.round(((p.mrp - p.price) / p.mrp) * 100);
+        return `
+          <div class="bg-white rounded-2xl border border-stone-200/80 overflow-hidden flex flex-col justify-between hover:shadow-md transition">
+            <div class="relative cursor-pointer" onclick="openProduct('${p.id}')">
+              <img src="${p.img}" alt="${p.title}" class="w-full aspect-square object-cover bg-stone-100" />
+              ${p.badge ? `<span class="absolute top-2.5 left-2.5 bg-[#FFF34D] text-[#1E1E1E] text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow-xs">${p.badge}</span>` : ""}
+              <span class="absolute bottom-2 right-2 bg-[#1E1E1E]/85 text-white text-[10px] font-bold px-2 py-0.5 rounded">${off}% OFF</span>
+            </div>
+            <div class="p-3.5 flex-1 flex flex-col justify-between">
+              <div>
+                <p class="text-[11px] text-stone-400 font-semibold">${p.category}</p>
+                <h3 onclick="openProduct('${p.id}')" class="font-bold text-xs sm:text-sm mt-0.5 line-clamp-2 cursor-pointer hover:underline">${p.title}</h3>
+              </div>
+              <div class="mt-3">
+                <div class="flex items-baseline gap-2">
+                  <span class="font-extrabold text-base">₹${p.price}</span>
+                  <span class="text-xs text-stone-400 line-through">₹${p.mrp}</span>
+                </div>
+                <button onclick="openProduct('${p.id}')" class="w-full mt-2.5 bg-[#1E1E1E] hover:bg-stone-800 text-white text-xs font-bold py-2.5 rounded-xl">
+                  Customize & Add
+                </button>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function filterCategory(cat) {
+      currentCategory = cat;
+      showView("home");
+      renderProducts();
+    }
+
+    function openProduct(id) {
+      const p = PRODUCTS.find(x => String(x.id) === String(id));
+      if (!p) return;
+      document.getElementById("modalContent").innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <img src="${p.img}" class="w-full aspect-square object-cover rounded-2xl bg-stone-100" />
+          <div class="space-y-4">
+            <span class="inline-block bg-amber-100 text-amber-900 text-[11px] font-bold px-2.5 py-1 rounded-full">${p.badge || p.category}</span>
+            <h2 class="text-xl font-extrabold">${p.title}</h2>
+            <div class="flex items-baseline gap-2">
+              <span class="text-2xl font-extrabold">₹${p.price}</span>
+              <span class="text-sm text-stone-400 line-through">₹${p.mrp}</span>
+              <span class="text-xs text-emerald-700 font-bold">Incl. of all taxes</span>
+            </div>
+            <p class="text-xs text-stone-600"><b>Finish:</b> ${p.finish || "Premium Glossy"} • <b>Photos Needed:</b> ${p.photos_req || 0} photos (sent on WhatsApp after checkout)</p>
+            <div>
+              <label class="text-xs font-bold block mb-1">Optional Note / Names / Song Title</label>
+              <input id="customNoteInput" type="text" placeholder="e.g. Rahul & Priya • 14 Feb" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs" />
+            </div>
+            <label class="flex items-center gap-2 text-xs bg-amber-50 p-3 rounded-xl border border-amber-200 cursor-pointer">
+              <input id="giftBoxAddon" type="checkbox">
+              <span>Add Keepsake Gift Box + Fairy Lights (<b>+₹99</b>)</span>
+            </label>
+            <button onclick="addToCart('${p.id}')" class="w-full bg-[#1E1E1E] text-[#FFF34D] font-extrabold py-3.5 rounded-2xl text-sm">
+              Add to Cart
+            </button>
+          </div>
+        </div>`;
+      document.getElementById("productModal").classList.remove("hidden");
+    }
+
+    function closeProductModal() {
+      document.getElementById("productModal").classList.add("hidden");
+    }
+
+    function addToCart(id) {
+      const p = PRODUCTS.find(x => String(x.id) === String(id));
+      const note = document.getElementById("customNoteInput")?.value || "";
+      const hasBox = document.getElementById("giftBoxAddon")?.checked || false;
+      const finalPrice = Number(p.price) + (hasBox ? 99 : 0);
+
+      cart.push({
+        id: p.id,
+        title: p.title + (hasBox ? " + Gift Box" : ""),
+        price: finalPrice,
+        photos_req: Number(p.photos_req || 0),
+        note
+      });
+      closeProductModal();
+      updateCartUI();
+      toggleCart(true);
+    }
+
+    function removeFromCart(idx) {
+      cart.splice(idx, 1);
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      document.getElementById("cartCount").innerText = cart.length;
+      const total = cart.reduce((sum, item) => sum + item.price, 0);
+      document.getElementById("cartTotal").innerText = "₹" + total;
+
+      const pct = Math.min(100, Math.round((total / 499) * 100));
+      document.getElementById("shippingBar").style.width = pct + "%";
+      document.getElementById("shippingMsg").innerText = total >= 499
+        ? "🎉 You unlocked FREE Express Shipping!"
+        : `Add ₹${499 - total} more for FREE Prepaid Shipping!`;
+
+      const itemsEl = document.getElementById("cartItems");
+      const checkoutSec = document.getElementById("checkoutSection");
+
+      if (cart.length === 0) {
+        itemsEl.innerHTML = `<p class="text-xs text-stone-400 text-center py-8">Your cart is empty. Pick a gift to start!</p>`;
+        checkoutSec.classList.add("hidden");
+        return;
+      }
+
+      checkoutSec.classList.remove("hidden");
+      itemsEl.innerHTML = cart.map((item, idx) => `
+        <div class="flex items-start justify-between gap-3 bg-stone-50 p-3 rounded-xl border border-stone-200/70">
+          <div>
+            <p class="font-bold text-xs">${item.title}</p>
+            ${item.note ? `<p class="text-[11px] text-stone-500">Note: ${item.note}</p>` : ""}
+            <p class="text-xs font-extrabold mt-1">₹${item.price}</p>
+          </div>
+          <button onclick="removeFromCart(${idx})" class="text-xs text-rose-600 font-bold">Remove</button>
+        </div>`).join("");
+    }
+
+    function toggleCart(open) {
+      document.getElementById("cartDrawer").classList.toggle("hidden", !open);
+    }
+
+    async function handleCheckout() {
+      if (cart.length === 0) return;
+      const name = document.getElementById("cxName").value.trim();
+      const phone = document.getElementById("cxPhone").value.trim();
+      const address = document.getElementById("cxAddress").value.trim();
+      const pincode = document.getElementById("cxPincode").value.trim();
+      const paymentMode = document.querySelector('input[name="payMode"]:checked').value;
+
+      if (!name || phone.length < 10 || !address || pincode.length !== 6) {
+        alert("Please fill Name, 10-digit Phone, Complete Address, and 6-digit Pincode.");
+        return;
+      }
+      if (!document.getElementById("policyCheck").checked) {
+        alert("Please accept the custom-order policy checkbox.");
+        return;
+      }
+
+      const totalAmount = cart.reduce((s, i) => s + i.price, 0);
+      const totalPhotos = cart.reduce((s, i) => s + i.photos_req, 0);
+      const itemsSummary = cart.map(i => `${i.title}${i.note ? " [" + i.note + "]" : ""}`).join(" | ");
+
+      if (!STORE_CONFIG.appsScriptUrl.startsWith("http")) {
+        alert("Paste your deployed Google Apps Script Web App URL in STORE_CONFIG.appsScriptUrl first.");
+        return;
+      }
+
+      const btn = document.getElementById("checkoutBtn");
+      btn.disabled = true;
+      btn.innerText = "Creating Secure Order...";
+
+      try {
+        const initRes = await fetch(STORE_CONFIG.appsScriptUrl, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "initCheckout",
+            name, phone, address, pincode,
+            items_summary: itemsSummary,
+            total_amount: totalAmount,
+            payment_mode: paymentMode
+          })
+        });
+        const initData = await initRes.json();
+        if (!initData.ok) throw new Error("Failed to initialize order");
+
+        const rzp = new Razorpay({
+          key: initData.key_id,
+          amount: initData.amount_paise,
+          currency: "INR",
+          name: STORE_CONFIG.brandName,
+          description: `Order #${initData.order_id}`,
+          order_id: initData.razorpay_order_id,
+          prefill: { name, contact: phone },
+          handler: async function (response) {
+            await fetch(STORE_CONFIG.appsScriptUrl, {
+              method: "POST",
+              body: JSON.stringify({
+                action: "verifyPayment",
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature
+              })
+            });
+            completeOrderScreen(initData.order_id, itemsSummary, totalPhotos);
+          }
+        });
+        rzp.open();
+      } catch (e) {
+        alert("Checkout error: " + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Proceed to Pay";
+      }
+    }
+
+    function completeOrderScreen(orderId, itemsSummary, totalPhotos) {
+      cart = [];
+      updateCartUI();
+      toggleCart(false);
+
+      document.getElementById("confOrderId").innerText = "#" + orderId;
+      document.getElementById("confSummary").innerText = `${itemsSummary} — Approx. ${totalPhotos} photos needed.`;
+
+      const msg = encodeURIComponent(
+        `Hi ${STORE_CONFIG.brandName}! My Order ID is #${orderId}.\nItems: ${itemsSummary}\nSharing my ${totalPhotos} photos here:`
+      );
+      document.getElementById("whatsappHandoffBtn").href = `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${msg}`;
+      showView("confirmed");
+    }
+
+    async function lookupOrder() {
+      const orderId = document.getElementById("trackOrderId").value.trim();
+      const phone = document.getElementById("trackPhone").value.trim();
+      const box = document.getElementById("trackResult");
+      if (!orderId || !phone) return;
+
+      box.innerHTML = `<p class="text-xs text-stone-500">Checking order...</p>`;
+      const res = await fetch(`${STORE_CONFIG.appsScriptUrl}?action=trackOrder&orderId=${encodeURIComponent(orderId)}&phone=${encodeURIComponent(phone)}`);
+      const data = await res.json();
+
+      if (!data.ok) {
+        box.innerHTML = `<div class="p-4 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">${data.error}</div>`;
+        return;
+      }
+
+      const o = data.order;
+      box.innerHTML = `
+        <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-2 text-xs">
+          <div class="flex justify-between"><span class="text-stone-500">Order ID</span><b>#${o.order_id}</b></div>
+          <div class="flex justify-between"><span class="text-stone-500">Payment</span><b class="text-emerald-700">${o.status} (₹${o.paid} / ₹${o.total})</b></div>
+          <div class="flex justify-between"><span class="text-stone-500">Production Stage</span><b class="bg-amber-200 px-2 py-0.5 rounded">${o.stage}</b></div>
+          ${o.awb ? `<div class="flex justify-between"><span class="text-stone-500">Courier & AWB</span><b>${o.courier} — ${o.awb}</b></div>` : ""}
+        </div>`;
+    }
+
+    function showView(view) {
+      document.getElementById("homeView").classList.toggle("hidden", view !== "home");
+      document.getElementById("trackView").classList.toggle("hidden", view !== "track");
+      document.getElementById("confirmedView").classList.toggle("hidden", view !== "confirmed");
+      window.scrollTo(0, 0);
+    }
+  </script>
+</body>
+</html>

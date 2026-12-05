@@ -246,17 +246,17 @@
           <span>Partial COD Charge</span>
           <span id="cartCodFee" class="font-bold text-stone-800">₹60</span>
         </div>
-        <div id="codRemainingRow" class="hidden flex justify-between text-xs text-stone-600">
-          <span>Remaining Payable on Delivery</span>
-          <span id="cartCodRemaining" class="font-bold text-stone-800">₹0</span>
-        </div>
-        <div id="codPayNowRow" class="hidden flex justify-between text-xs text-emerald-700">
-          <span>Paying Now (Advance)</span>
-          <span id="cartPayNow" class="font-bold">₹99</span>
-        </div>
-        <div class="flex justify-between font-extrabold text-base pt-2 border-t text-[#1E1E1E]">
+        <div class="flex justify-between font-extrabold text-base py-2 border-y text-[#1E1E1E]">
           <span>Total</span>
           <span id="cartTotal">₹0</span>
+        </div>
+        <div id="codPayNowRow" class="hidden flex justify-between text-xs text-emerald-700">
+          <span>Paying Now</span>
+          <span id="cartPayNow" class="font-bold">₹99</span>
+        </div>
+        <div id="codRemainingRow" class="hidden flex justify-between text-xs text-stone-600">
+          <span>After Delivery</span>
+          <span id="cartCodRemaining" class="font-bold text-stone-800">₹0</span>
         </div>
         <button id="checkoutBtn" onclick="handleCheckout()" class="w-full mt-2 bg-[#1E1E1E] hover:bg-stone-800 text-[#FFF34D] font-extrabold py-3.5 rounded-2xl text-sm">
           Proceed to Pay
@@ -681,11 +681,7 @@
         document.getElementById("cartCodFee").innerText = "₹" + b.codFee;
       }
 
-      const remRow = document.getElementById("codRemainingRow");
-      if (remRow) {
-        remRow.classList.toggle("hidden", !isPartialCod || b.total === 0);
-        document.getElementById("cartCodRemaining").innerText = "₹" + remainingOnDelivery;
-      }
+      document.getElementById("cartTotal").innerText = "₹" + b.total;
 
       const payNowRow = document.getElementById("codPayNowRow");
       if (payNowRow) {
@@ -693,7 +689,11 @@
         document.getElementById("cartPayNow").innerText = "₹" + payNowAmount;
       }
 
-      document.getElementById("cartTotal").innerText = "₹" + b.total;
+      const remRow = document.getElementById("codRemainingRow");
+      if (remRow) {
+        remRow.classList.toggle("hidden", !isPartialCod || b.total === 0);
+        document.getElementById("cartCodRemaining").innerText = "₹" + remainingOnDelivery;
+      }
 
       const checkoutBtn = document.getElementById("checkoutBtn");
       if (checkoutBtn && !checkoutBtn.disabled) {

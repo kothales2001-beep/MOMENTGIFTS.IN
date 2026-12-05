@@ -197,7 +197,7 @@
 
         <!-- Free Shipping Progress -->
         <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 my-3">
-          <p id="shippingMsg" class="text-xs font-bold text-stone-800">Add ₹499 for FREE Prepaid Shipping!</p>
+          <p id="shippingMsg" class="text-xs font-bold text-stone-800">Add ₹499 for FREE Shipping!</p>
           <div class="w-full bg-amber-200/60 h-2 rounded-full mt-1.5 overflow-hidden">
             <div id="shippingBar" class="bg-emerald-600 h-full transition-all" style="width: 0%"></div>
           </div>
@@ -217,10 +217,11 @@
             <label class="text-xs font-bold block">Payment Option</label>
             <label class="flex items-center justify-between p-3 rounded-xl border border-emerald-500 bg-emerald-50/50 cursor-pointer text-xs">
               <span><input type="radio" name="payMode" value="PREPAID" checked class="mr-2"><b>Prepaid (UPI / Card)</b> — Priority Dispatch</span>
-              <span class="font-bold text-emerald-700">FREE SHIP</span>
+              <span class="font-bold text-emerald-700">NO COD FEE</span>
             </label>
-            <label class="flex items-center justify-between p-3 rounded-xl border border-stone-200 cursor-pointer text-xs">
-              <span><input type="radio" name="payMode" value="PARTIAL_COD" class="mr-2"><b>Partial COD</b> (Pay ₹99 now, rest on delivery)</span>
+            <label id="partialCodOption" class="flex items-center justify-between p-3 rounded-xl border border-stone-200 cursor-pointer text-xs">
+              <span><input type="radio" name="payMode" value="PARTIAL_COD" class="mr-2"><b>Partial COD</b> (<span id="partialCodAdvanceLabel">Pay ₹99 now, rest on delivery</span>)</span>
+              <span id="partialCodBadge" class="font-bold text-amber-700">+₹60</span>
             </label>
           </div>
 
@@ -231,12 +232,25 @@
         </div>
       </div>
 
-      <div class="border-t pt-4 space-y-3">
-        <div class="flex justify-between font-extrabold text-base">
+      <!-- Price Breakdown + Total -->
+      <div class="border-t pt-4 space-y-2">
+        <div class="flex justify-between text-xs text-stone-600">
+          <span>Items Subtotal</span>
+          <span id="cartSubtotal" class="font-bold text-stone-800">₹0</span>
+        </div>
+        <div class="flex justify-between text-xs text-stone-600">
+          <span>Shipping</span>
+          <span id="cartShipping" class="font-bold text-stone-800">₹0</span>
+        </div>
+        <div id="codChargeRow" class="hidden flex justify-between text-xs text-stone-600">
+          <span>Partial COD Charge</span>
+          <span id="cartCodFee" class="font-bold text-stone-800">₹60</span>
+        </div>
+        <div class="flex justify-between font-extrabold text-base pt-2 border-t text-[#1E1E1E]">
           <span>Total</span>
           <span id="cartTotal">₹0</span>
         </div>
-        <button id="checkoutBtn" onclick="handleCheckout()" class="w-full bg-[#1E1E1E] hover:bg-stone-800 text-[#FFF34D] font-extrabold py-3.5 rounded-2xl text-sm">
+        <button id="checkoutBtn" onclick="handleCheckout()" class="w-full mt-2 bg-[#1E1E1E] hover:bg-stone-800 text-[#FFF34D] font-extrabold py-3.5 rounded-2xl text-sm">
           Proceed to Pay
         </button>
       </div>
@@ -280,6 +294,13 @@
       appsScriptUrl: "https://script.google.com/macros/s/AKfycbzlosRvLQNJla_SV8EyH2wwB4susJ2JE2jQ8TpvJG3OT9RBsJdLqqwZBtj5PcJb_3eR6g/exec"
     };
 
+    let STORE_FEES = {
+      shippingFee: 55,
+      freeShippingAbove: 499,
+      partialCodFee: 60,
+      partialCodAdvance: 99
+    };
+
     // Fallback catalog (automatically overridden when your Google Sheet 'Products' tab has rows)
     let PRODUCTS = [
       {
@@ -293,6 +314,7 @@
         finish: "10 x 7.5 cm + Wooden Stand",
         img: "https://images.unsplash.com/photo-1506784983877-45594efa4cbe?w=600&q=80",
         bestseller: true,
+        free_shipping: false,
         description: "Turn an entire year of favorite moments into a daily desk keepsake. Includes a 12-month custom 2027 calendar (10 x 7.5 cm), sturdy wooden stand, and 2 free custom boarding passes."
       },
       {
@@ -306,6 +328,7 @@
         finish: "Crystal Clear Acrylic + Magnet",
         img: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=600&q=80",
         bestseller: true,
+        free_shipping: false,
         description: "Brighten up your fridge, locker, or any magnetic surface with HD custom acrylic fridge magnets. Every set of 3 magnets includes 2 free glossy Memoroid photo prints."
       },
       {
@@ -319,6 +342,7 @@
         finish: "Layered Keepsake Frame",
         img: "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600&q=80",
         bestseller: true,
+        free_shipping: false,
         description: "Designed to make key photos stand out on shelves, desks, and bedside tables. Turns couple, family, or friend pictures into an eye-catching freestanding keepsake."
       },
       {
@@ -332,6 +356,7 @@
         finish: "7 x 9.5 cm Gloss Blend Cardstock",
         img: "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=600&q=80",
         bestseller: true,
+        free_shipping: false,
         description: "Sized at 7 cm x 9.5 cm, Big Memoroids are made for wall displays, fairy-light string setups, gifting notes, and vision boards with optional custom captions."
       },
       {
@@ -345,6 +370,7 @@
         finish: "5 x 7.5 cm Gloss Blend Cardstock",
         img: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=600&q=80",
         bestseller: true,
+        free_shipping: false,
         description: "Compact 5 cm x 7.5 cm prints crafted to fit cleanly behind a clear phone case or tuck into wallets, diaries, and gift hampers."
       },
       {
@@ -358,6 +384,7 @@
         finish: "Glossy Prints for Walls & Journals",
         img: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=600&q=80",
         bestseller: true,
+        free_shipping: false,
         description: "Get 15 glossy Insta-Memoroids for the price of 10—ideal for decorating bedroom walls, scrapbooks, journals, and fridge doors."
       },
       {
@@ -371,6 +398,7 @@
         finish: "6-Inch Natural Wooden Stand",
         img: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=600&q=80",
         bestseller: false,
+        free_shipping: false,
         description: "A compact 6-inch wooden easel stand for displaying mini frames, cards, or desk keepsakes on study tables and shelves."
       },
       {
@@ -384,6 +412,7 @@
         finish: "Glossy Photo Strip Prints",
         img: "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=600&q=80",
         bestseller: false,
+        free_shipping: false,
         description: "Photo Booth Strips give a classic film-strip look for fun memories and gifting."
       },
       {
@@ -397,6 +426,7 @@
         finish: "8-Page Custom Editorial Print",
         img: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=600&q=80",
         bestseller: true,
+        free_shipping: false,
         description: "Turn 15+ photos and personal stories into an editorial-style 8-page keepsake magazine for birthdays, anniversaries, and milestones."
       }
     ];
@@ -404,21 +434,53 @@
     let cart = [];
     let currentCategory = "ALL";
 
+    function applyConfigLabels() {
+      const advLabel = document.getElementById("partialCodAdvanceLabel");
+      if (advLabel) {
+        advLabel.innerText = `Pay ₹${STORE_FEES.partialCodAdvance} now, rest on delivery`;
+      }
+      const codBadge = document.getElementById("partialCodBadge");
+      if (codBadge) {
+        codBadge.innerText = `+₹${STORE_FEES.partialCodFee}`;
+      }
+    }
+
     document.addEventListener("DOMContentLoaded", async () => {
       document.title = STORE_CONFIG.brandName + " — Personalized Photo Gifts";
       document.getElementById("brandLogoText").innerText = STORE_CONFIG.brandName;
       document.getElementById("footerBrand").innerText = STORE_CONFIG.brandName;
+      applyConfigLabels();
       renderProducts();
+      updateCartUI();
 
       if (STORE_CONFIG.appsScriptUrl.startsWith("http")) {
         try {
           const res = await fetch(`${STORE_CONFIG.appsScriptUrl}?action=getProducts`);
           const data = await res.json();
+          if (data.ok && data.config) {
+            STORE_FEES = {
+              shippingFee: Number(data.config.shipping_fee ?? STORE_FEES.shippingFee),
+              freeShippingAbove: Number(data.config.free_shipping_above ?? STORE_FEES.freeShippingAbove),
+              partialCodFee: Number(data.config.partial_cod_fee ?? STORE_FEES.partialCodFee),
+              partialCodAdvance: Number(data.config.partial_cod_advance ?? STORE_FEES.partialCodAdvance)
+            };
+            applyConfigLabels();
+          }
           if (data.ok && data.products && data.products.length > 0) {
-            PRODUCTS = data.products;
+            PRODUCTS = data.products.map(p => ({
+              ...p,
+              free_shipping: p.free_shipping === true || String(p.free_shipping || "").toUpperCase() === "TRUE"
+            }));
             renderProducts();
           }
+          updateCartUI();
         } catch (err) { console.warn("Using fallback catalog:", err); }
+      }
+    });
+
+    document.addEventListener("change", (e) => {
+      if (e.target && e.target.name === "payMode") {
+        updateCartUI();
       }
     });
 
@@ -537,6 +599,7 @@
 
     function addToCart(id) {
       const p = PRODUCTS.find(x => String(x.id) === String(id));
+      if (!p) return;
       const note = document.getElementById("customNoteInput")?.value || "";
       const hasBox = document.getElementById("giftBoxAddon")?.checked || false;
       const finalPrice = Number(p.price) + (hasBox ? 99 : 0);
@@ -546,6 +609,7 @@
         title: p.title + (hasBox ? " + Gift Box" : ""),
         price: finalPrice,
         photos_req: Number(p.photos_req || 0),
+        free_shipping: p.free_shipping === true || String(p.free_shipping || "").toUpperCase() === "TRUE",
         note
       });
       closeProductModal();
@@ -558,16 +622,61 @@
       updateCartUI();
     }
 
+    function getSelectedPaymentMode() {
+      return document.querySelector('input[name="payMode"]:checked')?.value || "PREPAID";
+    }
+
+    function calculateCartBreakdown() {
+      const subtotal = cart.reduce((sum, item) => sum + Number(item.price || 0), 0);
+      if (cart.length === 0) {
+        return {
+          subtotal: 0,
+          shippingFee: 0,
+          codFee: 0,
+          total: 0,
+          allFreeShipping: false,
+          remainingToFree: STORE_FEES.freeShippingAbove
+        };
+      }
+
+      const allFreeShipping = cart.every(item => item.free_shipping === true);
+      const qualifiesFreeByAmount = subtotal >= Number(STORE_FEES.freeShippingAbove || 0);
+      const shippingFee = (allFreeShipping || qualifiesFreeByAmount)
+        ? 0
+        : Number(STORE_FEES.shippingFee ?? 55);
+
+      const paymentMode = getSelectedPaymentMode();
+      const codFee = paymentMode === "PARTIAL_COD"
+        ? Number(STORE_FEES.partialCodFee ?? 60)
+        : 0;
+
+      const total = subtotal + shippingFee + codFee;
+      const remainingToFree = Math.max(0, Number(STORE_FEES.freeShippingAbove || 0) - subtotal);
+
+      return { subtotal, shippingFee, codFee, total, allFreeShipping, remainingToFree };
+    }
+
     function updateCartUI() {
       document.getElementById("cartCount").innerText = cart.length;
-      const total = cart.reduce((sum, item) => sum + item.price, 0);
-      document.getElementById("cartTotal").innerText = "₹" + total;
+      const b = calculateCartBreakdown();
 
-      const pct = Math.min(100, Math.round((total / 499) * 100));
+      document.getElementById("cartSubtotal").innerText = "₹" + b.subtotal;
+      document.getElementById("cartShipping").innerText = b.shippingFee === 0 ? "FREE" : "₹" + b.shippingFee;
+
+      const codRow = document.getElementById("codChargeRow");
+      if (codRow) {
+        codRow.classList.toggle("hidden", b.codFee === 0);
+        document.getElementById("cartCodFee").innerText = "₹" + b.codFee;
+      }
+
+      document.getElementById("cartTotal").innerText = "₹" + b.total;
+
+      const threshold = Number(STORE_FEES.freeShippingAbove || 499);
+      const pct = threshold > 0 ? Math.min(100, Math.round((b.subtotal / threshold) * 100)) : 100;
       document.getElementById("shippingBar").style.width = pct + "%";
-      document.getElementById("shippingMsg").innerText = total >= 499
-        ? "🎉 You unlocked FREE Express Shipping!"
-        : `Add ₹${499 - total} more for FREE Prepaid Shipping!`;
+      document.getElementById("shippingMsg").innerText = b.shippingFee === 0
+        ? "🎉 You unlocked FREE Shipping!"
+        : `Add ₹${b.remainingToFree} more for FREE Shipping (or ₹${b.shippingFee} shipping applies).`;
 
       const itemsEl = document.getElementById("cartItems");
       const checkoutSec = document.getElementById("checkoutSection");
@@ -592,6 +701,7 @@
 
     function toggleCart(open) {
       document.getElementById("cartDrawer").classList.toggle("hidden", !open);
+      if (open) updateCartUI();
     }
 
     async function handleCheckout() {
@@ -600,7 +710,7 @@
       const phone = document.getElementById("cxPhone").value.trim();
       const address = document.getElementById("cxAddress").value.trim();
       const pincode = document.getElementById("cxPincode").value.trim();
-      const paymentMode = document.querySelector('input[name="payMode"]:checked').value;
+      const paymentMode = getSelectedPaymentMode();
 
       if (!name || phone.length < 10 || !address || pincode.length !== 6) {
         alert("Please fill Name, 10-digit Phone, Complete Address, and 6-digit Pincode.");
@@ -611,8 +721,9 @@
         return;
       }
 
-      const totalAmount = cart.reduce((s, i) => s + i.price, 0);
-      const totalPhotos = cart.reduce((s, i) => s + i.photos_req, 0);
+      const b = calculateCartBreakdown();
+      const totalAmount = b.total;
+      const totalPhotos = cart.reduce((s, i) => s + Number(i.photos_req || 0), 0);
       const itemsSummary = cart.map(i => `${i.title}${i.note ? " [" + i.note + "]" : ""}`).join(" | ");
 
       if (!STORE_CONFIG.appsScriptUrl.startsWith("http")) {
@@ -631,6 +742,10 @@
             action: "initCheckout",
             name, phone, address, pincode,
             items_summary: itemsSummary,
+            subtotal: b.subtotal,
+            shipping_fee: b.shippingFee,
+            cod_charge: b.codFee,
+            all_free_shipping: b.allFreeShipping,
             total_amount: totalAmount,
             payment_mode: paymentMode
           })
@@ -717,7 +832,7 @@
         body: `
           <p><b>Order Processing Time:</b> Every gift is custom-printed to order. Once you share your photos on WhatsApp, production takes <b>2–3 working days</b>.</p>
           <p><b>Delivery Timeline:</b> Standard delivery across India takes <b>5–7 working days</b> after dispatch via trusted courier partners (Blue Dart, Delhivery, DTDC, India Post).</p>
-          <p><b>Shipping Charges:</b> Standard shipping is <b>₹59</b>. Orders above <b>₹499</b> qualify for <b>FREE Prepaid Shipping</b>.</p>
+          <p><b>Shipping Charges:</b> Standard shipping is <b>₹55</b> when applicable. Orders above <b>₹499</b> (or items with free delivery) qualify for <b>FREE Shipping</b>.</p>
           <p><b>Order Tracking:</b> Once shipped, your tracking AWB number is updated in the <b>Track Order</b> section on our website.</p>
         `
       },

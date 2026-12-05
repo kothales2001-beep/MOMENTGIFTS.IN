@@ -246,6 +246,14 @@
           <span>Partial COD Charge</span>
           <span id="cartCodFee" class="font-bold text-stone-800">₹60</span>
         </div>
+        <div id="codRemainingRow" class="hidden flex justify-between text-xs text-stone-600">
+          <span>Remaining Payable on Delivery</span>
+          <span id="cartCodRemaining" class="font-bold text-stone-800">₹0</span>
+        </div>
+        <div id="codPayNowRow" class="hidden flex justify-between text-xs text-emerald-700">
+          <span>Paying Now (Advance)</span>
+          <span id="cartPayNow" class="font-bold">₹99</span>
+        </div>
         <div class="flex justify-between font-extrabold text-base pt-2 border-t text-[#1E1E1E]">
           <span>Total</span>
           <span id="cartTotal">₹0</span>
@@ -659,6 +667,10 @@
     function updateCartUI() {
       document.getElementById("cartCount").innerText = cart.length;
       const b = calculateCartBreakdown();
+      const isPartialCod = getSelectedPaymentMode() === "PARTIAL_COD";
+      const advanceCap = Number(STORE_FEES.partialCodAdvance ?? 99);
+      const payNowAmount = isPartialCod ? Math.min(advanceCap, b.total) : b.total;
+      const remainingOnDelivery = isPartialCod ? Math.max(0, b.total - payNowAmount) : 0;
 
       document.getElementById("cartSubtotal").innerText = "₹" + b.subtotal;
       document.getElementById("cartShipping").innerText = b.shippingFee === 0 ? "FREE" : "₹" + b.shippingFee;
@@ -669,7 +681,26 @@
         document.getElementById("cartCodFee").innerText = "₹" + b.codFee;
       }
 
+      const remRow = document.getElementById("codRemainingRow");
+      if (remRow) {
+        remRow.classList.toggle("hidden", !isPartialCod || b.total === 0);
+        document.getElementById("cartCodRemaining").innerText = "₹" + remainingOnDelivery;
+      }
+
+      const payNowRow = document.getElementById("codPayNowRow");
+      if (payNowRow) {
+        payNowRow.classList.toggle("hidden", !isPartialCod || b.total === 0);
+        document.getElementById("cartPayNow").innerText = "₹" + payNowAmount;
+      }
+
       document.getElementById("cartTotal").innerText = "₹" + b.total;
+
+      const checkoutBtn = document.getElementById("checkoutBtn");
+      if (checkoutBtn && !checkoutBtn.disabled) {
+        checkoutBtn.innerText = isPartialCod && b.total > 0
+          ? `Pay ₹${payNowAmount} Now (Partial COD)`
+          : "Proceed to Pay";
+      }
 
       const threshold = Number(STORE_FEES.freeShippingAbove || 499);
       const pct = threshold > 0 ? Math.min(100, Math.round((b.subtotal / threshold) * 100)) : 100;
@@ -779,7 +810,7 @@
         alert("Checkout error: " + e.message);
       } finally {
         btn.disabled = false;
-        btn.innerText = "Proceed to Pay";
+        updateCartUI();
       }
     }
 

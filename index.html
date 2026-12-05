@@ -845,10 +845,12 @@
       }
 
       const o = data.order;
+      const codDue = Number(o.collect_on_delivery || 0);
       box.innerHTML = `
         <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-2 text-xs">
           <div class="flex justify-between"><span class="text-stone-500">Order ID</span><b>#${o.order_id}</b></div>
           <div class="flex justify-between"><span class="text-stone-500">Payment</span><b class="text-emerald-700">${o.status} (₹${o.paid} / ₹${o.total})</b></div>
+          ${codDue > 0 ? `<div class="flex justify-between"><span class="text-stone-500">After Delivery</span><b>₹${codDue}</b></div>` : ""}
           <div class="flex justify-between"><span class="text-stone-500">Production Stage</span><b class="bg-amber-200 px-2 py-0.5 rounded">${o.stage}</b></div>
           ${o.awb ? `<div class="flex justify-between"><span class="text-stone-500">Courier & AWB</span><b>${o.courier} — ${o.awb}</b></div>` : ""}
         </div>`;

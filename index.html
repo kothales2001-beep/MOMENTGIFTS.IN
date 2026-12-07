@@ -220,7 +220,7 @@
               <span class="font-bold text-emerald-700">NO COD FEE</span>
             </label>
             <label id="partialCodOption" class="flex items-center justify-between p-3 rounded-xl border border-stone-200 cursor-pointer text-xs">
-              <span><input type="radio" name="payMode" value="PARTIAL_COD" class="mr-2"><b>Partial COD</b> (<span id="partialCodAdvanceLabel">Pay ₹99 now, rest on delivery</span>)</span>
+              <span><input type="radio" name="payMode" value="PARTIAL_COD" class="mr-2"><b>Partial COD</b> (<span id="partialCodAdvanceLabel">Pay 40% now, rest on delivery</span>)</span>
               <span id="partialCodBadge" class="font-bold text-amber-700">+₹60</span>
             </label>
           </div>
@@ -252,7 +252,7 @@
         </div>
         <div id="codPayNowRow" class="hidden flex justify-between text-xs text-emerald-700">
           <span>Paying Now</span>
-          <span id="cartPayNow" class="font-bold">₹99</span>
+          <span id="cartPayNow" class="font-bold">₹0</span>
         </div>
         <div id="codRemainingRow" class="hidden flex justify-between text-xs text-stone-600">
           <span>After Delivery</span>
@@ -306,7 +306,7 @@
       shippingFee: 55,
       freeShippingAbove: 499,
       partialCodFee: 60,
-      partialCodAdvance: 99
+      partialCodPercent: 40
     };
 
     // Fallback catalog (automatically overridden when your Google Sheet 'Products' tab has rows)
@@ -445,7 +445,7 @@
     function applyConfigLabels() {
       const advLabel = document.getElementById("partialCodAdvanceLabel");
       if (advLabel) {
-        advLabel.innerText = `Pay ₹${STORE_FEES.partialCodAdvance} now, rest on delivery`;
+        advLabel.innerText = `Pay ${STORE_FEES.partialCodPercent}% now, rest on delivery`;
       }
       const codBadge = document.getElementById("partialCodBadge");
       if (codBadge) {
@@ -470,7 +470,7 @@
               shippingFee: Number(data.config.shipping_fee ?? STORE_FEES.shippingFee),
               freeShippingAbove: Number(data.config.free_shipping_above ?? STORE_FEES.freeShippingAbove),
               partialCodFee: Number(data.config.partial_cod_fee ?? STORE_FEES.partialCodFee),
-              partialCodAdvance: Number(data.config.partial_cod_advance ?? STORE_FEES.partialCodAdvance)
+              partialCodPercent: Number(data.config.partial_cod_percent ?? STORE_FEES.partialCodPercent)
             };
             applyConfigLabels();
           }
@@ -668,8 +668,8 @@
       document.getElementById("cartCount").innerText = cart.length;
       const b = calculateCartBreakdown();
       const isPartialCod = getSelectedPaymentMode() === "PARTIAL_COD";
-      const advanceCap = Number(STORE_FEES.partialCodAdvance ?? 99);
-      const payNowAmount = isPartialCod ? Math.min(advanceCap, b.total) : b.total;
+      const pctRate = (Number(STORE_FEES.partialCodPercent ?? 40)) / 100;
+      const payNowAmount = isPartialCod ? Math.round(b.total * pctRate) : b.total;
       const remainingOnDelivery = isPartialCod ? Math.max(0, b.total - payNowAmount) : 0;
 
       document.getElementById("cartSubtotal").innerText = "₹" + b.subtotal;
@@ -875,7 +875,7 @@
           <p><b>No Returns on Customized Products:</b> Because every Polaroid, magazine, magnet, and frame is personalized using your private photos and text, <b>we do not accept returns, exchanges, or cancellations once printing has started</b>.</p>
           <p><b>Cancellation Window:</b> Orders can only be cancelled within <b>2 hours</b> of placing the order (before photo layout/printing begins) by messaging us on WhatsApp with your Order ID.</p>
           <p><b>Damaged or Incorrect Print Claims:</b> If your order arrives damaged in transit or has a printing defect from our end, message us on WhatsApp within <b>48 hours of delivery</b> with an unboxing video and clear photos. Approved claims receive a free replacement dispatch within 3–4 working days.</p>
-          <p><b>Partial COD Token:</b> The ₹99 Partial COD advance is non-refundable if a customer refuses delivery at the doorstep.</p>
+          <p><b>Partial COD Advance:</b> The 40% Partial COD advance is non-refundable if a customer refuses delivery at the doorstep.</p>
         `
       },
       privacy: {

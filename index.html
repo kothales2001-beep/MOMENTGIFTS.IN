@@ -451,6 +451,58 @@
 
     let cart = [];
     let currentCategory = "ALL";
+    let hasOpenedProductFromUrl = false;
+
+    function getProductShareUrl(id) {
+      const baseUrl = `${window.location.origin}${window.location.pathname}`;
+      return `${baseUrl}?product=${encodeURIComponent(String(id))}`;
+    }
+
+    function syncProductUrlParam(id) {
+      try {
+        const url = new URL(window.location.href);
+        if (id) {
+          url.searchParams.set("product", String(id));
+        } else {
+          url.searchParams.delete("product");
+        }
+        window.history.replaceState({}, "", url.toString());
+      } catch (err) {}
+    }
+
+    function openProductFromUrl() {
+      if (hasOpenedProductFromUrl) return;
+      const params = new URLSearchParams(window.location.search);
+      const queryId = params.get("product");
+      const hashMatch = window.location.hash.match(/^#product-(.+)$/);
+      const targetId = queryId || (hashMatch ? decodeURIComponent(hashMatch[1]) : null);
+      if (!targetId) return;
+
+      const matched = PRODUCTS.find(p => String(p.id) === String(targetId));
+      if (matched) {
+        hasOpenedProductFromUrl = true;
+        openProduct(matched.id);
+      }
+    }
+
+    async function copyProductLink(id, btnEl) {
+      const shareUrl = getProductShareUrl(id);
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+      } catch (err) {
+        const input = document.createElement("input");
+        input.value = shareUrl;
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand("copy");
+        document.body.removeChild(input);
+      }
+      if (btnEl) {
+        const prev = btnEl.innerText;
+        btnEl.innerText = "Copied!";
+        setTimeout(() => { btnEl.innerText = prev; }, 1600);
+      }
+    }
 
     function applyConfigLabels() {
       const advLabel = document.getElementById("partialCodAdvanceLabel");
@@ -469,6 +521,7 @@
       document.getElementById("footerBrand").innerText = STORE_CONFIG.brandName;
       applyConfigLabels();
       renderProducts();
+      openProductFromUrl();
       updateCartUI();
 
       if (STORE_CONFIG.appsScriptUrl.startsWith("http")) {
@@ -490,6 +543,7 @@
               free_shipping: p.free_shipping === true || String(p.free_shipping || "").toUpperCase() === "TRUE"
             }));
             renderProducts();
+            openProductFromUrl();
           }
           updateCartUI();
         } catch (err) { console.warn("Using fallback catalog:", err); }
@@ -584,6 +638,7 @@
     function openProduct(id) {
       const p = PRODUCTS.find(x => String(x.id) === String(id));
       if (!p) return;
+      syncProductUrlParam(p.id);
       const imgs = getProductImages(p.img);
       const thumbsHtml = imgs.length > 1
         ? `<div class="flex gap-2 mt-2.5 overflow-x-auto pb-1">
@@ -625,7 +680,10 @@
             ${thumbsHtml}
           </div>
           <div class="space-y-4">
-            <span class="inline-block bg-amber-100 text-amber-900 text-[11px] font-bold px-2.5 py-1 rounded-full">${p.badge || p.category}</span>
+            <div class="flex items-center justify-between gap-2 pr-8">
+              <span class="inline-block bg-amber-100 text-amber-900 text-[11px] font-bold px-2.5 py-1 rounded-full">${p.badge || p.category}</span>
+              <button type="button" onclick="copyProductLink('${p.id}', this)" class="text-[11px] font-bold text-stone-600 hover:text-black underline">Copy Link</button>
+            </div>
             <h2 class="text-xl font-extrabold">${p.title}</h2>
             <div class="flex items-baseline gap-2">
               <span class="text-2xl font-extrabold">₹${p.price}</span>
@@ -666,6 +724,7 @@
 
     function closeProductModal() {
       document.getElementById("productModal").classList.add("hidden");
+      syncProductUrlParam(null);
     }
 
     function addToCart(id) {

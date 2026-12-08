@@ -309,6 +309,16 @@
       partialCodPercent: 40
     };
 
+    // Single image & tier pricing for Glow Print Polaroid upgrades
+    const GLOW_UPGRADE_CONFIG = {
+      imageUrl: "./GLOW.png",
+      tiers: [
+        { key: "45", pics: 45, price: 49, label: "Glow Print Upgrade (45 Polaroids)" },
+        { key: "60", pics: 60, price: 59, label: "Glow Print Upgrade (60 Polaroids)" },
+        { key: "100", pics: 100, price: 89, label: "Glow Print Upgrade (100 Polaroids)" }
+      ]
+    };
+
     // Fallback catalog (automatically overridden when your Google Sheet 'Products' tab has rows)
     let PRODUCTS = [
       {
@@ -499,6 +509,33 @@
         .filter(Boolean);
     }
 
+    function isPolaroidProduct(p) {
+      if (!p) return false;
+      const cat = String(p.category || "").toLowerCase();
+      const title = String(p.title || "").toLowerCase();
+      return cat.includes("polaroid") || title.includes("polaroid") || title.includes("memoroid");
+    }
+
+    function getRecommendedGlowTier(productOrCart) {
+      const tiers = GLOW_UPGRADE_CONFIG.tiers;
+      if (Array.isArray(productOrCart)) {
+        const totalPhotos = productOrCart.reduce((sum, item) => {
+          const prod = PRODUCTS.find(x => String(x.id) === String(item.id));
+          return isPolaroidProduct(prod) ? sum + Number(item.photos_req || prod?.photos_req || 0) : sum;
+        }, 0);
+        if (totalPhotos >= 100) return tiers.find(t => t.pics === 100);
+        if (totalPhotos >= 60) return tiers.find(t => t.pics === 60);
+        if (totalPhotos >= 45) return tiers.find(t => t.pics === 45);
+        return tiers.find(t => t.pics === 60) || tiers[0];
+      }
+
+      const req = Number(productOrCart?.photos_req || 0);
+      if (req >= 100) return tiers.find(t => t.pics === 100);
+      if (req >= 60) return tiers.find(t => t.pics === 60);
+      if (req >= 45) return tiers.find(t => t.pics === 45);
+      return null;
+    }
+
     function renderProducts() {
       const grid = document.getElementById("productGrid");
       const sorted = [...PRODUCTS].sort((a, b) => (b.bestseller === true) - (a.bestseller === true));
@@ -556,6 +593,31 @@
            </div>`
         : "";
 
+      const showGlowTiers = isPolaroidProduct(p) || Number(p.photos_req || 0) >= 45;
+      const recommendedTier = getRecommendedGlowTier(p);
+
+      const glowUpgradeHtml = showGlowTiers ? `
+        <div class="bg-amber-50 p-3 rounded-xl border border-amber-300 space-y-2 text-xs">
+          <div class="flex items-center gap-2.5">
+            <img src="${GLOW_UPGRADE_CONFIG.imageUrl}" alt="Glow Print Upgrade" onerror="this.style.display='none'" class="w-11 h-11 rounded-lg object-cover bg-white border border-amber-200 shrink-0" />
+            <div>
+              <p class="font-extrabold text-[#1E1E1E]">Glow Print Lamination Upgrade</p>
+              <p class="text-[11px] text-stone-600">Glossy, shiny & water-resistant finish</p>
+            </div>
+          </div>
+          <label class="flex items-center justify-between cursor-pointer py-0.5">
+            <span><input type="radio" name="glowUpgradeTier" value="0" data-label="" ${!recommendedTier ? "checked" : ""} class="mr-2">Standard Print (No upgrade)</span>
+            <span class="font-semibold text-stone-600">₹0</span>
+          </label>
+          ${GLOW_UPGRADE_CONFIG.tiers.map(t => `
+            <label class="flex items-center justify-between cursor-pointer py-0.5">
+              <span><input type="radio" name="glowUpgradeTier" value="${t.price}" data-label=" + ${t.label}" ${recommendedTier && recommendedTier.pics === t.pics ? "checked" : ""} class="mr-2">${t.pics} Polaroids Upgrade</span>
+              <span class="font-extrabold text-emerald-700">+₹${t.price}</span>
+            </label>
+          `).join("")}
+        </div>
+      ` : "";
+
       document.getElementById("modalContent").innerHTML = `
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div>
@@ -576,6 +638,7 @@
               <label class="text-xs font-bold block mb-1">Optional Note / Names / Song Title</label>
               <input id="customNoteInput" type="text" placeholder="e.g. Rahul & Priya • 14 Feb" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs" />
             </div>
+            ${glowUpgradeHtml}
             <label class="flex items-center gap-2 text-xs bg-amber-50 p-3 rounded-xl border border-amber-200 cursor-pointer">
               <input id="giftBoxAddon" type="checkbox">
               <span>Add Keepsake Gift Box + Fairy Lights (<b>+₹99</b>)</span>
@@ -610,19 +673,65 @@
       if (!p) return;
       const note = document.getElementById("customNoteInput")?.value || "";
       const hasBox = document.getElementById("giftBoxAddon")?.checked || false;
-      const finalPrice = Number(p.price) + (hasBox ? 99 : 0);
+      const selectedGlow = document.querySelector('input[name="glowUpgradeTier"]:checked');
+      const glowPrice = Number(selectedGlow?.value || 0);
+      const glowLabel = selectedGlow?.dataset?.label || "";
+
+      const finalPrice = Number(p.price) + (hasBox ? 99 : 0) + glowPrice;
+      const upgradedFlag = glowPrice > 0;
 
       cart.push({
         id: p.id,
-        title: p.title + (hasBox ? " + Gift Box" : ""),
+        title: p.title + glowLabel + (hasBox ? " + Gift Box" : ""),
         price: finalPrice,
         photos_req: Number(p.photos_req || 0),
         free_shipping: p.free_shipping === true || String(p.free_shipping || "").toUpperCase() === "TRUE",
+        hasGlowUpgrade: upgradedFlag,
         note
       });
       closeProductModal();
       updateCartUI();
       toggleCart(true);
+    }
+
+    function getCartUpsell(currentCart) {
+      const hasPhotoItem = currentCart.some(item => {
+        const prod = PRODUCTS.find(x => String(x.id) === String(item.id));
+        return isPolaroidProduct(prod) || Number(item.photos_req || prod?.photos_req || 0) > 0;
+      });
+      if (!hasPhotoItem) return null;
+
+      const alreadyUpgraded = currentCart.some(
+        item => item.hasGlowUpgrade || String(item.id || "").startsWith("glow-upgrade-")
+      );
+      if (alreadyUpgraded) return null;
+
+      const tier = getRecommendedGlowTier(currentCart);
+      if (!tier) return null;
+
+      return {
+        id: `glow-upgrade-${tier.key}`,
+        title: tier.label,
+        price: tier.price,
+        img: GLOW_UPGRADE_CONFIG.imageUrl,
+        badgeText: `${tier.pics} Polaroids`
+      };
+    }
+
+    function addGlowUpsellToCart(upsellId) {
+      const upsell = getCartUpsell(cart);
+      if (!upsell || String(upsell.id) !== String(upsellId)) return;
+
+      cart.push({
+        id: upsell.id,
+        title: upsell.title,
+        price: Number(upsell.price),
+        photos_req: 0,
+        free_shipping: false,
+        hasGlowUpgrade: true,
+        note: ""
+      });
+      updateCartUI();
     }
 
     function removeFromCart(idx) {
@@ -719,7 +828,7 @@
       }
 
       checkoutSec.classList.remove("hidden");
-      itemsEl.innerHTML = cart.map((item, idx) => `
+      let html = cart.map((item, idx) => `
         <div class="flex items-start justify-between gap-3 bg-stone-50 p-3 rounded-xl border border-stone-200/70">
           <div>
             <p class="font-bold text-xs">${item.title}</p>
@@ -728,6 +837,26 @@
           </div>
           <button onclick="removeFromCart(${idx})" class="text-xs text-rose-600 font-bold">Remove</button>
         </div>`).join("");
+
+      const upsell = getCartUpsell(cart);
+      if (upsell) {
+        html += `
+          <div class="flex items-center justify-between gap-3 bg-amber-50 p-3 rounded-xl border border-amber-300">
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="${upsell.img}" alt="${upsell.title}" onerror="this.style.display='none'" class="w-12 h-12 rounded-lg object-cover bg-white border border-amber-200 shrink-0" />
+              <div class="min-w-0">
+                <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-900">Glow Upgrade • ${upsell.badgeText}</p>
+                <p class="font-bold text-xs text-[#1E1E1E] truncate">${upsell.title}</p>
+                <p class="text-xs font-extrabold text-emerald-700 mt-0.5">+₹${upsell.price}</p>
+              </div>
+            </div>
+            <button onclick="addGlowUpsellToCart('${upsell.id}')" class="bg-[#1E1E1E] text-[#FFF34D] text-xs font-extrabold px-3 py-2 rounded-xl shrink-0">
+              + Add
+            </button>
+          </div>`;
+      }
+
+      itemsEl.innerHTML = html;
     }
 
     function toggleCart(open) {

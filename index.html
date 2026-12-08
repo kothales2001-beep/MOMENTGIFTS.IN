@@ -452,6 +452,7 @@
     let cart = [];
     let currentCategory = "ALL";
     let hasOpenedProductFromUrl = false;
+    let activeUrlProductId = null;
 
     function getProductShareUrl(id) {
       const baseUrl = `${window.location.origin}${window.location.pathname}`;
@@ -470,17 +471,24 @@
       } catch (err) {}
     }
 
-    function openProductFromUrl() {
-      if (hasOpenedProductFromUrl) return;
+    function openProductFromUrl(isLiveCatalog = false) {
       const params = new URLSearchParams(window.location.search);
       const queryId = params.get("product");
       const hashMatch = window.location.hash.match(/^#product-(.+)$/);
       const targetId = queryId || (hashMatch ? decodeURIComponent(hashMatch[1]) : null);
       if (!targetId) return;
 
+      const modalEl = document.getElementById("productModal");
+      const modalStillOpen = modalEl && !modalEl.classList.contains("hidden");
+
+      if (hasOpenedProductFromUrl && !isLiveCatalog) return;
+      if (hasOpenedProductFromUrl && isLiveCatalog && activeUrlProductId !== String(targetId)) return;
+      if (hasOpenedProductFromUrl && isLiveCatalog && !modalStillOpen && activeUrlProductId === String(targetId)) return;
+
       const matched = PRODUCTS.find(p => String(p.id) === String(targetId));
       if (matched) {
         hasOpenedProductFromUrl = true;
+        activeUrlProductId = String(matched.id);
         openProduct(matched.id);
       }
     }
@@ -521,32 +529,40 @@
       document.getElementById("footerBrand").innerText = STORE_CONFIG.brandName;
       applyConfigLabels();
       renderProducts();
-      openProductFromUrl();
       updateCartUI();
 
-      if (STORE_CONFIG.appsScriptUrl.startsWith("http")) {
-        try {
-          const res = await fetch(`${STORE_CONFIG.appsScriptUrl}?action=getProducts`);
-          const data = await res.json();
-          if (data.ok && data.config) {
-            STORE_FEES = {
-              shippingFee: Number(data.config.shipping_fee ?? STORE_FEES.shippingFee),
-              freeShippingAbove: Number(data.config.free_shipping_above ?? STORE_FEES.freeShippingAbove),
-              partialCodFee: Number(data.config.partial_cod_fee ?? STORE_FEES.partialCodFee),
-              partialCodPercent: Number(data.config.partial_cod_percent ?? STORE_FEES.partialCodPercent)
-            };
-            applyConfigLabels();
-          }
-          if (data.ok && data.products && data.products.length > 0) {
-            PRODUCTS = data.products.map(p => ({
-              ...p,
-              free_shipping: p.free_shipping === true || String(p.free_shipping || "").toUpperCase() === "TRUE"
-            }));
-            renderProducts();
-            openProductFromUrl();
-          }
-          updateCartUI();
-        } catch (err) { console.warn("Using fallback catalog:", err); }
+      const hasAppsScript = STORE_CONFIG.appsScriptUrl.startsWith("http");
+      if (!hasAppsScript) {
+        openProductFromUrl(false);
+        return;
+      }
+
+      try {
+        const res = await fetch(`${STORE_CONFIG.appsScriptUrl}?action=getProducts`);
+        const data = await res.json();
+        if (data.ok && data.config) {
+          STORE_FEES = {
+            shippingFee: Number(data.config.shipping_fee ?? STORE_FEES.shippingFee),
+            freeShippingAbove: Number(data.config.free_shipping_above ?? STORE_FEES.freeShippingAbove),
+            partialCodFee: Number(data.config.partial_cod_fee ?? STORE_FEES.partialCodFee),
+            partialCodPercent: Number(data.config.partial_cod_percent ?? STORE_FEES.partialCodPercent)
+          };
+          applyConfigLabels();
+        }
+        if (data.ok && data.products && data.products.length > 0) {
+          PRODUCTS = data.products.map(p => ({
+            ...p,
+            free_shipping: p.free_shipping === true || String(p.free_shipping || "").toUpperCase() === "TRUE"
+          }));
+          renderProducts();
+          openProductFromUrl(true);
+        } else {
+          openProductFromUrl(false);
+        }
+        updateCartUI();
+      } catch (err) {
+        console.warn("Using fallback catalog:", err);
+        openProductFromUrl(false);
       }
     });
 
@@ -638,6 +654,7 @@
     function openProduct(id) {
       const p = PRODUCTS.find(x => String(x.id) === String(id));
       if (!p) return;
+      activeUrlProductId = String(p.id);
       syncProductUrlParam(p.id);
       const imgs = getProductImages(p.img);
       const thumbsHtml = imgs.length > 1
@@ -724,6 +741,7 @@
 
     function closeProductModal() {
       document.getElementById("productModal").classList.add("hidden");
+      activeUrlProductId = null;
       syncProductUrlParam(null);
     }
 

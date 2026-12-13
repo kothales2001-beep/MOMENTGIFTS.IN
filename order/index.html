@@ -73,6 +73,8 @@ textarea{min-height:84px;resize:vertical}
     <div class="perks"><span>⏱ 30 seconds</span><span>🚚 Dispatch in 24 hrs</span><span>🔒 Secure UPI</span></div>
   </div>
 
+  <div class="sum" id="picked" style="display:none;text-align:center;font-weight:700;margin:0 0 14px;background:var(--cream)"></div>
+
   <div class="progress" id="prog"><i class="on"></i><i></i><i></i></div>
 
   <div class="card">
@@ -232,7 +234,25 @@ $('next').onclick = () => {
   S.step===3 ? submitOrder() : show(S.step+1);
 };
 $('back').onclick = () => show(S.step-1);
-show(1);
+/* ── Product links: momentgifts.in/order/?product=zine&occasion=birthday ── */
+(function(){
+  const PK = {polaroid:0, aura:1, zine:2, magnet:3, combo:4};
+  const OK = {birthday:0, anniversary:1, wedding:2, friendship:3, justbecause:4, other:5};
+  const q = new URLSearchParams(location.search);
+  const picked = [];
+  (q.get('product')||'').toLowerCase().split(',').forEach(k => {
+    const i = PK[k.trim()];
+    if(i !== undefined){ S.products.add(PRODUCTS[i][1]); $('products').children[i].classList.add('sel'); picked.push(PRODUCTS[i][0]+' '+PRODUCTS[i][1]); }
+  });
+  const oi = OK[(q.get('occasion')||'').toLowerCase().replace(/[^a-z]/g,'')];
+  if(oi !== undefined) $('occasions').children[oi].click();
+  if(picked.length){
+    $('picked').style.display = 'block';
+    $('picked').innerHTML = '🎁 Your pick: ' + picked.join(' + ') + '<br><span style="font-weight:500;font-size:12px">You can add more or change anytime</span>';
+  }
+  window._startStep = (picked.length && oi !== undefined) ? 2 : 1;
+})();
+show(window._startStep || 1);
 </script>
 </body>
 </html>
